@@ -1,0 +1,10 @@
+{
+  "nova-demo": {
+    "name": "Nova Demo",
+    "version": "1.0.0",
+    "architecture": "arm64",
+    "path": "/opt/nova-tv-os/apps/installed/nova-demo",
+    "entrypoint": "index.html",
+    "installed_by": "nova-package-manager"
+  }
+}

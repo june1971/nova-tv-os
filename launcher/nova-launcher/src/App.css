@@ -1,0 +1,486 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #070b16;
+  color: #fff;
+  font-family: Inter, Arial, sans-serif;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.nova-shell {
+  min-height: 100vh;
+  display: flex;
+  background:
+    radial-gradient(ellipse at 75% 15%, #192b52 0%, transparent 42%),
+    linear-gradient(135deg, #0b1224, #070a13 75%);
+}
+
+.nova-sidebar {
+  width: 230px;
+  min-height: 100vh;
+  padding: 38px 20px 25px;
+  background: rgba(5, 9, 20, .8);
+  border-right: 1px solid rgba(255,255,255,.07);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.nova-logo {
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  margin: 0 0 65px 12px;
+  color: #58a6ff;
+}
+
+.nova-logo span {
+  color: white;
+}
+
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 16px 15px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #8995ad;
+  text-align: left;
+  cursor: pointer;
+  font-size: 15px;
+  transition: .2s;
+}
+
+.menu-item.active {
+  color: white;
+  background: linear-gradient(100deg, #1765d5, #17418a);
+  box-shadow: 0 8px 25px #1260c344;
+}
+
+.menu-icon {
+  width: 25px;
+  font-size: 21px;
+  text-align: center;
+}
+
+.sidebar-version {
+  margin-top: auto;
+  padding: 12px;
+  color: #65728c;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.nova-main {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 48px 25px;
+  overflow: hidden;
+}
+
+.topbar {
+  height: 45px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #8290aa;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.topbar-right {
+  display: flex;
+  gap: 28px;
+  color: #c4cee0;
+  letter-spacing: 1px;
+}
+
+.topbar-right span:first-child {
+  color: #55d6a0;
+}
+
+.hero {
+  position: relative;
+  min-height: 310px;
+  margin-top: 25px;
+  border-radius: 25px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 45px 55px;
+  background:
+    radial-gradient(circle at 78% 45%, #3479d8 0%, transparent 26%),
+    linear-gradient(110deg, #142b54, #10203d 55%, #10172c);
+  border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 20px 60px #0005;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.eyebrow {
+  color: #76b6ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  margin-bottom: 15px;
+}
+
+.hero h1 {
+  font-size: clamp(42px, 5vw, 65px);
+  letter-spacing: -3px;
+  margin: 0;
+  font-weight: 900;
+}
+
+.hero p {
+  color: #bdcbe2;
+  font-size: 16px;
+  margin-top: 15px;
+}
+
+.hero-tag {
+  display: inline-block;
+  margin-top: 20px;
+  border: 1px solid #5b9ef0;
+  border-radius: 6px;
+  padding: 8px 13px;
+  color: #a7d0ff;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.hero-symbol {
+  position: absolute;
+  right: 9%;
+  top: 50%;
+  transform: translateY(-55%);
+  font-size: 240px;
+  font-weight: 900;
+  color: rgba(255,255,255,.07);
+  letter-spacing: -25px;
+}
+
+.apps-section {
+  margin-top: 40px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.section-heading h2 {
+  font-size: 23px;
+  margin: 0;
+  letter-spacing: -.5px;
+}
+
+.section-heading p {
+  color: #77849c;
+  font-size: 12px;
+  margin: 7px 0 0;
+}
+
+.section-heading > span {
+  color: #8094b6;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.app-card {
+  position: relative;
+  min-height: 190px;
+  padding: 23px 20px;
+  border-radius: 17px;
+  text-align: left;
+  background: linear-gradient(145deg, #18243b, #101827);
+  border: 1px solid rgba(255,255,255,.07);
+  cursor: pointer;
+  transition: transform .2s, border-color .2s, background .2s;
+}
+
+.app-card:hover,
+.app-card.selected {
+  transform: translateY(-5px);
+  border: 2px solid #4d9dff;
+  background: linear-gradient(145deg, #213e69, #152743);
+  box-shadow: 0 12px 35px #1260c333;
+}
+
+.app-icon {
+  width: 53px;
+  height: 53px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  background: linear-gradient(135deg, #347ee8, #174a9d);
+  box-shadow: 0 7px 20px #2265bd44;
+}
+
+.app-card h3 {
+  font-size: 16px;
+  margin: 20px 0 7px;
+}
+
+.app-card p {
+  color: #8492a9;
+  font-size: 11px;
+  margin: 0;
+}
+
+.app-arrow {
+  position: absolute;
+  right: 18px;
+  bottom: 17px;
+  color: #73b3ff;
+  font-size: 20px;
+}
+
+.nova-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 45px;
+  color: #65748e;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.nova-footer span:first-child {
+  color: #5e9fe9;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .nova-sidebar {
+    width: 175px;
+    padding: 25px 12px;
+  }
+
+  .nova-main {
+    padding: 20px;
+  }
+
+  .app-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-symbol {
+    font-size: 150px;
+  }
+}
+
+
+.streaming-section {
+  margin-top: 38px;
+}
+
+.streaming-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.streaming-card {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  min-height: 85px;
+  padding: 14px 18px;
+  border-radius: 15px;
+  border: 1px solid rgba(255,255,255,.08);
+  background: linear-gradient(120deg, #17243b, #101827);
+  text-align: left;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.streaming-card:hover,
+.streaming-card:focus {
+  outline: none;
+  border: 2px solid #4d9dff;
+  background: #203b60;
+  transform: translateY(-3px);
+}
+
+.streaming-logo {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: white;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.streaming-card h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+}
+
+.streaming-card p {
+  margin: 0;
+  color: #8c9bb2;
+  font-size: 11px;
+}
+
+.streaming-arrow {
+  margin-left: auto;
+  color: #75b5ff;
+  font-size: 20px;
+}
+
+@media (max-width: 700px) {
+  .streaming-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.streaming-section {
+  margin-top: 38px;
+}
+
+.streaming-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.streaming-card {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  min-height: 85px;
+  padding: 14px 18px;
+  border-radius: 15px;
+  border: 1px solid rgba(255,255,255,.08);
+  background: linear-gradient(120deg, #17243b, #101827);
+  text-align: left;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.streaming-card:hover,
+.streaming-card:focus {
+  outline: none;
+  border: 2px solid #4d9dff;
+  background: #203b60;
+  transform: translateY(-3px);
+}
+
+.streaming-logo {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: white;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.streaming-card h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+}
+
+.streaming-card p {
+  margin: 0;
+  color: #8c9bb2;
+  font-size: 11px;
+}
+
+.streaming-arrow {
+  margin-left: auto;
+  color: #75b5ff;
+  font-size: 20px;
+}
+
+@media (max-width: 700px) {
+  .streaming-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+html, body, #root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+.nova-shell {
+  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.nova-sidebar {
+  height: 100vh;
+  min-height: 0;
+}
+
+.nova-main {
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-top: 16px;
+  padding-bottom: 12px;
+}
+
+.hero {
+  min-height: 250px;
+  margin-top: 12px;
+}
+
+.apps-section {
+  margin-top: 24px;
+}
+
+.app-card {
+  min-height: 155px;
+}
+
+.streaming-section {
+  margin-top: 24px;
+}
+
+.nova-footer {
+  margin-top: 24px;
+  padding-bottom: 10px;
+}
