@@ -21,11 +21,11 @@ export default function Icon({ name, size = 24 }) {
 }
 
 // Usa public/logos/<slug>.png se esiste, altrimenti un'icona generica.
-export function ServiceLogo({ slug, name }) {
+export function ServiceLogo({ slug, name, src }) {
   const [missing, setMissing] = useState(false);
   if (missing) return <Icon name="tv" />;
   return (
-    <img src={`/logos/${slug}.png`} alt={name} onError={() => setMissing(true)}
+    <img src={src || `/logos/${slug}.png`} alt={name} onError={() => setMissing(true)}
       style={{ width: "100%", height: "100%", objectFit: "contain" }} />
   );
 }

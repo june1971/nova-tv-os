@@ -398,7 +398,11 @@ const changeAppStatus = async (appId, installed) => {
                 onClick={() => setRunningApp(app)}
               >
                 <span className="installed-icon">
-                  <ServiceLogo slug={app.id} name="" />
+                  <ServiceLogo
+                    slug={app.id}
+                    name=""
+                    src={`http://127.0.0.1:8090/installed-apps/${app.id}/assets/icon.png`}
+                  />
                 </span>
                 <span>{app.name}</span>
               </button>
