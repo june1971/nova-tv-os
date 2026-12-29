@@ -325,7 +325,7 @@ def remote_events():
 @app.route("/api/remote/status")
 def remote_status():
     return jsonify({
-        "device": "/dev/input/event6",
+        "device": "/dev/input/by-path/platform-ir-receiver-event",
         "running": bool(
             remote_input.thread and remote_input.thread.is_alive()
         ),

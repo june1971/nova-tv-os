@@ -6,7 +6,7 @@ import struct
 import threading
 import queue
 
-DEVICE = "/dev/input/event6"
+DEVICE = "/dev/input/by-path/platform-ir-receiver-event"
 
 KEY_MAP = {
     103: "UP",
