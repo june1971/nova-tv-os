@@ -17,44 +17,6 @@ const apps = [
   { name: "Impostazioni", description: "Personalizza Nova TV", icon: "settings" },
 ];
 
-const streaming = [
-  {
-    name: "Prime Video",
-    description: "Film e serie Amazon",
-    slug: "prime-video",
-    color: "#1598d5",
-    url: "https://www.primevideo.com/"
-  },
-  {
-    name: "Paramount+",
-    description: "Film e serie Paramount",
-    slug: "paramount",
-    color: "#1764bd",
-    url: "https://www.paramountplus.com/"
-  },
-  {
-    name: "Netflix",
-    description: "Film e serie TV",
-    slug: "netflix",
-    color: "#e50914",
-    url: "https://www.netflix.com/"
-  },
-  {
-    name: "Disney+",
-    description: "Storie Disney e altro",
-    slug: "disney",
-    color: "#1746a2",
-    url: "https://www.disneyplus.com/"
-  },
-  {
-    name: "RaiPlay",
-    description: "Film, serie, programmi e dirette Rai",
-    slug: "raiplay",
-    color: "#0875c9",
-    url: "https://www.raiplay.it/"
-  },
-];
-
 export default function App() {
   const [section, setSection] = useState(0);
   const [selected, setSelected] = useState(0);
@@ -403,18 +365,6 @@ const changeAppStatus = async (appId, installed) => {
                     name=""
                     src={`http://127.0.0.1:8090/installed-apps/${app.id}/assets/icon.png`}
                   />
-                </span>
-                <span>{app.name}</span>
-              </button>
-            ))}
-            {streaming.map(app => (
-              <button
-                className="installed-tile"
-                key={app.slug}
-                onClick={() => window.open(app.url, "_blank")}
-              >
-                <span className="installed-icon" style={{ background: app.color }}>
-                  <ServiceLogo slug={app.slug} name="" />
                 </span>
                 <span>{app.name}</span>
               </button>
