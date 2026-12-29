@@ -9,14 +9,12 @@ const sections = [
   { name: "Media", icon: "media" },
   { name: "App Store", icon: "store" },
   { name: "Impostazioni", icon: "settings" },
-  { name: "Rete", icon: "network" },
 ];
 
 const apps = [
   { name: "Media", description: "Film, serie e video", icon: "media" },
   { name: "App Store", description: "Scopri applicazioni", icon: "store" },
   { name: "Impostazioni", description: "Personalizza Nova TV", icon: "settings" },
-  { name: "Rete", description: "Connessione e dispositivi", icon: "network" },
 ];
 
 const streaming = [
@@ -110,8 +108,18 @@ export default function App() {
 
       if (direction) {
         e.preventDefault();
-        navigate(direction);
-        document.activeElement?.scrollIntoView({ block: "nearest" });
+
+        // Nella riga delle app installate, destra e sinistra seguono l'ordine.
+        const tile = document.activeElement;
+        const inRow = tile?.classList.contains("installed-tile");
+        const next = inRow && direction === "RIGHT" ? tile.nextElementSibling
+          : inRow && direction === "LEFT" ? tile.previousElementSibling
+          : null;
+
+        if (next) next.focus({ preventScroll: true });
+        else if (!(inRow && direction === "RIGHT")) navigate(direction);
+
+        document.activeElement?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
       }
       if (e.key === "Escape" || e.key === "Backspace") {
         setSection(0);
@@ -257,25 +265,6 @@ const changeAppStatus = async (appId, installed) => {
 
   return (
     <div className="nova-shell">
-      <aside className="nova-sidebar">
-        <div className="nova-logo">N<span>OVA</span></div>
-
-        <div className="sidebar-menu">
-          {sections.map((item, index) => (
-            <button
-              key={item.name}
-              className={`menu-item ${section === index ? "active" : ""}`}
-              onClick={() => setSection(index)}
-            >
-              <span className="menu-icon"><Icon name={item.icon} /></span>
-              <span>{item.name}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="sidebar-version">NOVA TV OS · 0.1</div>
-      </aside>
-
       <main className="nova-main">
         {runningApp && (
           <div style={{
@@ -318,7 +307,18 @@ const changeAppStatus = async (appId, installed) => {
         )}
 
         <header className="topbar">
-          <span>LA TUA SMART TV</span>
+          <nav className="topnav">
+            {sections.map((item, index) => (
+              <button
+                key={item.name}
+                className={`menu-item ${section === index ? "active" : ""}`}
+                onClick={() => setSection(index)}
+              >
+                <Icon name={item.icon} size={20} />
+                <span>{item.name}</span>
+              </button>
+            ))}
+          </nav>
           <div className="topbar-right">
             <span>● ONLINE</span>
             <span>{time.toLocaleTimeString("it-IT", {
@@ -328,6 +328,7 @@ const changeAppStatus = async (appId, installed) => {
           </div>
         </header>
 
+        {section === 0 && (
         <section className="hero">
           <div className="hero-content">
             <div className="eyebrow">BENVENUTO IN NOVA</div>
@@ -341,6 +342,7 @@ const changeAppStatus = async (appId, installed) => {
           </div>
           <div className="hero-symbol">N</div>
         </section>
+        )}
 
         {section === 2 && (
           <section className="apps-section">
@@ -383,61 +385,40 @@ const changeAppStatus = async (appId, installed) => {
         <section className="apps-section">
           <div className="section-heading">
             <div>
-              <h2>Le tue applicazioni</h2>
-              <p>Le funzioni principali di Nova TV</p>
+              <h2>Le tue app</h2>
+              <p>App installate e streaming</p>
             </div>
           </div>
 
-          <div className="app-grid">
-            {apps.map((app, index) => (
-              <button
-                key={app.name}
-                className={`app-card ${selected === index ? "selected" : ""}`}
-                onClick={() => {
-                  setSelected(index);
-                  setSection(index + 1);
-                }}
-              >
-                <div className="app-icon"><Icon name={app.icon} size={28} /></div>
-                <h3>{app.name}</h3>
-                <p>{app.description}</p>
-                <span className="app-arrow">→</span>
-              </button>
-            ))}
-          </div>
-        </section>
-        
-        
-        <section className="apps-section">
-          <div className="section-heading">
-            <div>
-              <h2>Applicazioni installate</h2>
-              <p>Gestite da Nova Package Manager</p>
-            </div>
-            <span>{installedPackages.length} INSTALLATE</span>
-          </div>
-
-          <div className="streaming-grid">
+          <div className="installed-row">
             {installedPackages.map(app => (
               <button
-                className="streaming-card"
+                className="installed-tile"
                 key={app.id}
                 onClick={() => setRunningApp(app)}
               >
-                <div className="streaming-logo">
-                  <Icon name="app" />
-                </div>
-                <div>
-                  <h3>{app.name}</h3>
-                  <p>Versione {app.version}</p>
-                  <p>Applicazione installata</p>
-                </div>
-                <span className="streaming-arrow">▶</span>
+                <span className="installed-icon">
+                  <ServiceLogo slug={app.id} name="" />
+                </span>
+                <span>{app.name}</span>
+              </button>
+            ))}
+            {streaming.map(app => (
+              <button
+                className="installed-tile"
+                key={app.slug}
+                onClick={() => window.open(app.url, "_blank")}
+              >
+                <span className="installed-icon" style={{ background: app.color }}>
+                  <ServiceLogo slug={app.slug} name="" />
+                </span>
+                <span>{app.name}</span>
               </button>
             ))}
           </div>
         </section>
 
+        {section === 3 && (
         <section className="apps-section">
           <div className="section-heading">
             <div>
@@ -471,38 +452,7 @@ const changeAppStatus = async (appId, installed) => {
             </div>
           )}
         </section>
-
-        <section className="streaming-section">
-          <div className="section-heading">
-            <div>
-              <h2>Streaming</h2>
-              <p>I tuoi servizi di intrattenimento</p>
-            </div>
-            <span>APPLICAZIONI WEB</span>
-          </div>
-
-          <div className="streaming-grid">
-            {streaming.map(app => (
-              <button
-                className="streaming-card"
-                key={app.name}
-                onClick={() => window.open(app.url, "_blank")}
-              >
-                <div
-                  className="streaming-logo"
-                  style={{ background: app.color }}
-                >
-                  <ServiceLogo slug={app.slug} name={app.name} />
-                </div>
-                <div>
-                  <h3>{app.name}</h3>
-                  <p>{app.description}</p>
-                </div>
-                <span className="streaming-arrow">↗</span>
-              </button>
-            ))}
-          </div>
-        </section>
+        )}
 
         <footer className="nova-footer">
           <span>◆ NOVA TV OS</span>

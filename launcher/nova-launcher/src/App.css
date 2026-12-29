@@ -490,3 +490,79 @@ button:focus {
   outline: 3px solid #7fc0ff;
   outline-offset: 3px;
 }
+
+.home-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Riga scorrevole delle app installate */
+.installed-row {
+  display: flex;
+  gap: 32px;
+  overflow-x: auto;
+  padding: 24px;
+  scroll-padding: 24px;
+  scrollbar-width: none;
+}
+
+.installed-tile {
+  flex: 0 0 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.installed-icon {
+  width: 80px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #347ee8, #174a9d);
+}
+
+.installed-tile:focus {
+  transform: scale(1.2);
+}
+
+/* Menu in alto al posto della barra laterale */
+.topbar {
+  height: auto;
+  gap: 24px;
+}
+
+.topnav {
+  display: flex;
+  gap: 8px;
+  letter-spacing: normal;
+}
+
+.topnav .menu-item {
+  gap: 8px;
+  padding: 10px 14px;
+}
+
+.hero {
+  min-height: 160px;
+  padding: 24px 40px;
+}
+
+.hero h1 {
+  font-size: 40px;
+}
+
+.hero-symbol {
+  font-size: 150px;
+}
+
+.hero-tag {
+  display: none;
+}
