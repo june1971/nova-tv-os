@@ -1,55 +1,57 @@
 import { useState, useEffect, useRef } from "react";
 import "./App.css";
 import { createRemoteController } from "./sdk/ui/remote.js";
+import Icon, { ServiceLogo } from "./Icons.jsx";
+import { navigate } from "./sdk/ui/navigation.js";
 
 const sections = [
-  { name: "Home", icon: "⌂" },
-  { name: "Media", icon: "▶" },
-  { name: "App Store", icon: "▦" },
-  { name: "Impostazioni", icon: "⚙" },
-  { name: "Rete", icon: "◎" },
+  { name: "Home", icon: "home" },
+  { name: "Media", icon: "media" },
+  { name: "App Store", icon: "store" },
+  { name: "Impostazioni", icon: "settings" },
+  { name: "Rete", icon: "network" },
 ];
 
 const apps = [
-  { name: "Media", description: "Film, serie e video", icon: "▶" },
-  { name: "App Store", description: "Scopri applicazioni", icon: "▦" },
-  { name: "Impostazioni", description: "Personalizza Nova TV", icon: "⚙" },
-  { name: "Rete", description: "Connessione e dispositivi", icon: "◎" },
+  { name: "Media", description: "Film, serie e video", icon: "media" },
+  { name: "App Store", description: "Scopri applicazioni", icon: "store" },
+  { name: "Impostazioni", description: "Personalizza Nova TV", icon: "settings" },
+  { name: "Rete", description: "Connessione e dispositivi", icon: "network" },
 ];
 
 const streaming = [
   {
     name: "Prime Video",
     description: "Film e serie Amazon",
-    icon: "P",
+    slug: "prime-video",
     color: "#1598d5",
     url: "https://www.primevideo.com/"
   },
   {
     name: "Paramount+",
     description: "Film e serie Paramount",
-    icon: "+",
+    slug: "paramount",
     color: "#1764bd",
     url: "https://www.paramountplus.com/"
   },
   {
     name: "Netflix",
     description: "Film e serie TV",
-    icon: "N",
+    slug: "netflix",
     color: "#e50914",
     url: "https://www.netflix.com/"
   },
   {
     name: "Disney+",
     description: "Storie Disney e altro",
-    icon: "D+",
+    slug: "disney",
     color: "#1746a2",
     url: "https://www.disneyplus.com/"
   },
   {
     name: "RaiPlay",
     description: "Film, serie, programmi e dirette Rai",
-    icon: "R",
+    slug: "raiplay",
     color: "#0875c9",
     url: "https://www.raiplay.it/"
   },
@@ -67,6 +69,8 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
+  const lastKey = useRef({});
+
   useEffect(() => {
     function handleKey(e) {
       if (runningApp && (e.key === "Escape" || e.key === "Backspace")) {
@@ -79,24 +83,35 @@ export default function App() {
       // Quando un'app è aperta, le frecce e OK appartengono all'app.
       if (runningApp) return;
 
-      if (e.key === "ArrowUp") {
+      // Lo stesso tasto può arrivare sia da Chromium sia dal server:
+      // la copia ricevuta entro 150 ms dall'altra fonte viene ignorata.
+      const source = e.isTrusted ? "browser" : "server";
+      const now = performance.now();
+      const last = lastKey.current;
+      if (last.key === e.key && last.source !== source && now - last.time < 150) {
         e.preventDefault();
-        setSection(v => Math.max(0, v - 1));
+        return;
       }
-      if (e.key === "ArrowDown") {
+      lastKey.current = { key: e.key, source, time: now };
+
+      // Un evento creato da codice non preme il pulsante da solo.
+      if (e.key === "Enter" && !e.isTrusted) {
+        document.activeElement?.click();
+      }
+
+      // Frecce: spostano il focus su qualsiasi pulsante visibile.
+      // INVIO attiva il pulsante selezionato (comportamento del browser).
+      const direction = {
+        ArrowUp: "UP",
+        ArrowDown: "DOWN",
+        ArrowLeft: "LEFT",
+        ArrowRight: "RIGHT",
+      }[e.key];
+
+      if (direction) {
         e.preventDefault();
-        setSection(v => Math.min(sections.length - 1, v + 1));
-      }
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        setSelected(v => Math.min(3, v + 1));
-      }
-      if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        setSelected(v => Math.max(0, v - 1));
-      }
-      if (e.key === "Enter" && section > 0) {
-        setSelected(section - 1);
+        navigate(direction);
+        document.activeElement?.scrollIntoView({ block: "nearest" });
       }
       if (e.key === "Escape" || e.key === "Backspace") {
         setSection(0);
@@ -143,7 +158,7 @@ export default function App() {
       window.removeEventListener("keydown", handleKey);
       destroyRemote();
     };
-  }, [section, runningApp]);
+  }, [runningApp]);
 
   useEffect(() => {
     if (!runningApp) return;
@@ -252,7 +267,7 @@ const changeAppStatus = async (appId, installed) => {
               className={`menu-item ${section === index ? "active" : ""}`}
               onClick={() => setSection(index)}
             >
-              <span className="menu-icon">{item.icon}</span>
+              <span className="menu-icon"><Icon name={item.icon} /></span>
               <span>{item.name}</span>
             </button>
           ))}
@@ -345,7 +360,7 @@ const changeAppStatus = async (appId, installed) => {
                   onClick={() => setRunningApp(app)}
                 >
                   <div className="streaming-logo">
-                    {app.name.charAt(0)}
+                    <Icon name="app" />
                   </div>
 
                   <div>
@@ -383,7 +398,7 @@ const changeAppStatus = async (appId, installed) => {
                   setSection(index + 1);
                 }}
               >
-                <div className="app-icon">{app.icon}</div>
+                <div className="app-icon"><Icon name={app.icon} size={28} /></div>
                 <h3>{app.name}</h3>
                 <p>{app.description}</p>
                 <span className="app-arrow">→</span>
@@ -410,7 +425,7 @@ const changeAppStatus = async (appId, installed) => {
                 onClick={() => setRunningApp(app)}
               >
                 <div className="streaming-logo">
-                  {app.name.charAt(0)}
+                  <Icon name="app" />
                 </div>
                 <div>
                   <h3>{app.name}</h3>
@@ -477,7 +492,7 @@ const changeAppStatus = async (appId, installed) => {
                   className="streaming-logo"
                   style={{ background: app.color }}
                 >
-                  {app.icon}
+                  <ServiceLogo slug={app.slug} name={app.name} />
                 </div>
                 <div>
                   <h3>{app.name}</h3>

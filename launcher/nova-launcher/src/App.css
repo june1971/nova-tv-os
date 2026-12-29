@@ -484,3 +484,9 @@ html, body, #root {
   margin-top: 24px;
   padding-bottom: 10px;
 }
+
+/* Selezione visibile per il telecomando */
+button:focus {
+  outline: 3px solid #7fc0ff;
+  outline-offset: 3px;
+}
