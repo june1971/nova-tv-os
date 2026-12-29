@@ -37,6 +37,11 @@ class NovaMediaPlayer:
             )
         return element
 
+    def _fullscreen_sink(self, name):
+        sink = self._element("waylandsink", name)
+        sink.set_property("fullscreen", True)
+        return sink
+
     def open(self, source):
         if not isinstance(source, str) or not source.strip():
             raise ValueError("URL video mancante")
@@ -86,7 +91,7 @@ class NovaMediaPlayer:
             self._element("capsfilter", "caps"),
             self._element("v4l2slh264dec", "decoder"),
             self._element("videoconvert", "converter"),
-            self._element("waylandsink", "display"),
+            self._fullscreen_sink("display"),
         ]
 
         elements[1].set_property(
@@ -120,7 +125,7 @@ class NovaMediaPlayer:
             self._element("h264parse", "video-parser"),
             self._element("v4l2slh264dec", "video-decoder"),
             self._element("videoconvert", "video-converter"),
-            self._element("waylandsink", "video-display"),
+            self._fullscreen_sink("video-display"),
         ]
 
         audio = [
@@ -217,7 +222,7 @@ class NovaMediaPlayer:
     def stop(self):
         with self.lock:
             self._require_player()
-            self.pipeline.set_state(Gst.State.READY)
+            self.close()
             return self.status()
 
     def seek(self, seconds):

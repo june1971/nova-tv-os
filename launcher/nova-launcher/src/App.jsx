@@ -353,6 +353,10 @@ const changeAppStatus = async (appId, installed) => {
           </div>
 
           <div className="installed-row">
+            <button className="installed-tile" onClick={() => setSection(2)}>
+              <span className="installed-icon"><Icon name="store" size={36} /></span>
+              <span>App Store</span>
+            </button>
             {installedPackages.map(app => (
               <button
                 className="installed-tile"
