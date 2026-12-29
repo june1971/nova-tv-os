@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import "./App.css";
+import MediaLibrary from "./MediaPlayer.jsx";
 import { createRemoteController } from "./sdk/ui/remote.js";
 import Icon, { ServiceLogo } from "./Icons.jsx";
 import { navigate } from "./sdk/ui/navigation.js";
@@ -30,6 +31,7 @@ export default function App() {
   }, []);
 
   const lastKey = useRef({});
+  const playerKeys = useRef(null);
 
   useEffect(() => {
     function handleKey(e) {
@@ -53,6 +55,13 @@ export default function App() {
         return;
       }
       lastKey.current = { key: e.key, source, time: now };
+
+      // Con il player aperto i tasti vanno al player.
+      if (playerKeys.current) {
+        e.preventDefault();
+        playerKeys.current(e.key);
+        return;
+      }
 
       // Un evento creato da codice non preme il pulsante da solo.
       if (e.key === "Enter" && !e.isTrusted) {
@@ -305,6 +314,8 @@ const changeAppStatus = async (appId, installed) => {
           <div className="hero-symbol">N</div>
         </section>
         )}
+
+        {section === 1 && <MediaLibrary keysRef={playerKeys} />}
 
         {section === 2 && (
           <section className="apps-section">

@@ -56,7 +56,11 @@ export function navigate(direction, root = document) {
 
     if (primary <= 0) continue;
 
-    const score = primary + secondary * 2;
+    const vertical = direction === "UP" || direction === "DOWN";
+    const gap = Math.max(0, vertical
+      ? Math.max(rect.left - currentRect.right, currentRect.left - rect.right)
+      : Math.max(rect.top - currentRect.bottom, currentRect.top - rect.bottom));
+    const score = primary + gap * 2 + secondary * 0.1;
 
     if (score < bestScore) {
       bestScore = score;

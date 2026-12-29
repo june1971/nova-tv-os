@@ -26,3 +26,4 @@ id_ed25519
 **/credentials/
 .DS_Store
 Thumbs.db
+media/
