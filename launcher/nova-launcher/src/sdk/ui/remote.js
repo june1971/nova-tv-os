@@ -27,7 +27,6 @@ export function createRemoteController(onKey, options = {}) {
 
   function handleKeyDown(event) {
     const key = normalizeRemoteKey(event);
-
     if (!key) return;
 
     const handled = onKey(key, event);
@@ -39,7 +38,41 @@ export function createRemoteController(onKey, options = {}) {
 
   target.addEventListener("keydown", handleKeyDown);
 
+  let eventSource = null;
+
+  if (options.systemInput === true) {
+    const url = options.remoteUrl ||
+      "http://127.0.0.1:8090/api/remote/events";
+
+    eventSource = new EventSource(url);
+
+    eventSource.onmessage = (message) => {
+      try {
+        const data = JSON.parse(message.data);
+        if (!data.key) return;
+
+        onKey(data.key, {
+          type: "system-remote",
+          code: data.code,
+          repeat: data.repeat,
+          timestamp: data.timestamp
+        });
+      } catch (error) {
+        console.error("Nova Remote Input:", error);
+      }
+    };
+
+    eventSource.onerror = () => {
+      console.warn("Nova Remote Input: riconnessione in corso");
+    };
+  }
+
   return function destroy() {
     target.removeEventListener("keydown", handleKeyDown);
+
+    if (eventSource) {
+      eventSource.close();
+      eventSource = null;
+    }
   };
 }

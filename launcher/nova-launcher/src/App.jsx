@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import "./App.css";
+import { createRemoteController } from "./sdk/ui/remote.js";
 
 const sections = [
   { name: "Home", icon: "⌂" },
@@ -103,7 +104,45 @@ export default function App() {
     }
 
     window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
+
+    // Input remoto indipendente dal focus di Chromium.
+    const remoteTarget = new EventTarget();
+
+    const destroyRemote = createRemoteController((key) => {
+      const keyMap = {
+        UP: "ArrowUp",
+        DOWN: "ArrowDown",
+        LEFT: "ArrowLeft",
+        RIGHT: "ArrowRight",
+        ENTER: "Enter",
+        BACK: "Escape",
+        HOME: "Home",
+        PLAY: "MediaPlay",
+        PAUSE: "MediaPause",
+        PLAY_PAUSE: "MediaPlayPause",
+        STOP: "MediaStop"
+      };
+
+      const browserKey = keyMap[key];
+      if (!browserKey) return false;
+
+      window.dispatchEvent(new KeyboardEvent("keydown", {
+        key: browserKey,
+        bubbles: true,
+        cancelable: true
+      }));
+
+      return true;
+    }, {
+      target: remoteTarget,
+      systemInput: true,
+      remoteUrl: "http://127.0.0.1:8090/api/remote/events"
+    });
+
+    return () => {
+      window.removeEventListener("keydown", handleKey);
+      destroyRemote();
+    };
   }, [section, runningApp]);
 
   useEffect(() => {

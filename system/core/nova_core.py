@@ -1,10 +1,19 @@
-from flask import Flask, jsonify, send_from_directory, abort
+from flask import Flask, jsonify, send_from_directory, abort, request
 from datetime import datetime
 from pathlib import Path
 import json
 import os
 from werkzeug.utils import safe_join
 import re
+
+import sys
+
+NOVA_PROJECT_ROOT = str(Path(__file__).resolve().parents[2])
+if NOVA_PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, NOVA_PROJECT_ROOT)
+
+from system.sdk.media.player import player
+from system.sdk.input.remote_input import remote_input
 
 NOVA_ROOT = Path("/opt/nova-tv-os")
 INSTALLED_APPS_DIR = NOVA_ROOT / "apps" / "installed"
@@ -270,6 +279,8 @@ def serve_nova_ui_sdk(filename):
         "focus.js",
         "navigation.js",
         "app-bridge.js",
+        "index.js",
+        "media.js",
     }
 
     if filename not in allowed_files:
@@ -280,6 +291,94 @@ def serve_nova_ui_sdk(filename):
         filename,
         mimetype="text/javascript"
     )
+
+
+
+
+# Nova TV Remote Input SDK
+@app.route("/api/remote/events")
+def remote_events():
+    import json
+    from flask import Response, stream_with_context
+
+    channel = remote_input.subscribe()
+
+    def generate():
+        try:
+            yield "retry: 2000\n\n"
+
+            while True:
+                event = channel.get()
+                yield "data: " + json.dumps(event) + "\n\n"
+        finally:
+            remote_input.unsubscribe(channel)
+
+    response = Response(
+        stream_with_context(generate()),
+        mimetype="text/event-stream"
+    )
+    response.headers["Cache-Control"] = "no-cache"
+    response.headers["X-Accel-Buffering"] = "no"
+    return response
+
+
+@app.route("/api/remote/status")
+def remote_status():
+    return jsonify({
+        "device": "/dev/input/event6",
+        "running": bool(
+            remote_input.thread and remote_input.thread.is_alive()
+        ),
+        "error": remote_input.last_error
+    })
+
+
+# Nova TV Media SDK
+@app.route("/api/media/open", methods=["POST"])
+def media_open():
+    try:
+        data = request.get_json(silent=True) or {}
+        return jsonify(player.open(data.get("url")))
+    except (ValueError, RuntimeError) as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.route("/api/media/play", methods=["POST"])
+def media_play():
+    try:
+        return jsonify(player.play())
+    except RuntimeError as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.route("/api/media/pause", methods=["POST"])
+def media_pause():
+    try:
+        return jsonify(player.pause())
+    except RuntimeError as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.route("/api/media/stop", methods=["POST"])
+def media_stop():
+    try:
+        return jsonify(player.stop())
+    except RuntimeError as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.route("/api/media/seek", methods=["POST"])
+def media_seek():
+    try:
+        data = request.get_json(silent=True) or {}
+        return jsonify(player.seek(data.get("position", 0)))
+    except (ValueError, TypeError, RuntimeError) as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.route("/api/media/status")
+def media_status():
+    return jsonify(player.status())
 
 
 if __name__ == "__main__":
