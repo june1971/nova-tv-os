@@ -1,264 +1,327 @@
 # Nova TV OS
-## Installation, Configuration and Recovery Guide
 
-**Target hardware:** Khadas Edge-V Pro (Rockchip RK3399, ARM64)  
-**Operating system:** Debian ARM64  
-**Storage:** microSD  
-**Project:** Nova TV OS  
-**Repository:** https://github.com/june1971/nova-tv-os.git
+Open-source Smart TV operating system for ARM64 devices.
 
----
+**Target hardware:** Khadas Edge-V Pro
+**SoC:** Rockchip RK3399
+**Architecture:** ARM64
+**Base OS:** Debian
+**Repository:** https://github.com/june1971/nova-tv-os
 
-# 1. Project overview
+## 1. Project overview
 
-Nova TV OS is an open-source Smart TV operating system designed for ARM64 hardware.
+Nova TV OS is an open-source Smart TV platform designed to provide an
+operating system and SDK for television applications.
 
-Its architecture includes:
+Main components:
 
 - Nova Core: system services and REST APIs.
 - Nova Launcher: television home screen.
-- Nova UI SDK: TV interface, focus management and remote navigation.
-- Nova Media SDK: video and audio playback.
-- Nova Remote Input: hardware remote-control input.
-- Nova Package Manager: application installation and removal.
-- Nova App Store: application discovery and distribution (planned).
-- Nova App Repository: remote application repository (planned).
+- Nova UI SDK: TV interface, focus and navigation.
+- Nova Remote Input: Linux remote-control input.
+- Nova Media SDK: multimedia playback through GStreamer.
+- Nova Package Manager: application package management.
+- Nova App Store: planned application discovery and distribution.
+- Nova Developer Portal: planned application development environment.
 
-# 2. Hardware requirements
+## 2. Hardware requirements
 
-- Khadas Edge-V Pro.
-- Rockchip RK3399.
+- Khadas Edge-V Pro (RK3399).
 - ARM64 Debian installation.
 - HDMI-connected television.
-- USB or compatible remote-control device.
-- Network connection.
 - microSD card.
+- Network connection.
+- Compatible remote-control input device.
 
-# 3. Base system preparation
+The current development and hardware validation target is the Khadas Edge-V Pro.
 
-Update Debian:
+## 3. Fresh installation and recovery
+
+This procedure is intended for a fresh Debian installation or recovery
+after replacing the microSD card.
+
+### Step 1: Prepare Debian
+
+Install Debian ARM64 on the microSD card and boot the Khadas.
+
+Connect to the network and open a terminal.
+
+Update the system:
 
 ```bash
 sudo apt update
 sudo apt upgrade -y
 ```
 
-Install the required development and multimedia packages:
+Install Git:
 
 ```bash
-sudo apt install -y \
-  git \
-  curl \
-  wget \
-  python3 \
-  python3-venv \
-  python3-pip \
-  python3-gi \
-  python3-gst-1.0 \
-  gir1.2-gstreamer-1.0 \
-  gir1.2-gst-plugins-base1.0 \
-  gstreamer1.0-tools \
-  gstreamer1.0-plugins-base \
-  gstreamer1.0-plugins-good \
-  gstreamer1.0-plugins-bad \
-  gstreamer1.0-libav \
-  ffmpeg \
-  v4l-utils \
-  chromium
+sudo apt install -y git
 ```
 
-# 4. Download Nova TV OS
+### Step 2: Download Nova TV OS
+
+Create the project directory:
 
 ```bash
 sudo mkdir -p /opt/nova-tv-os
-
 sudo chown "$USER":"$USER" /opt/nova-tv-os
+```
 
+Clone the official repository:
+
+```bash
 git clone \
   https://github.com/june1971/nova-tv-os.git \
   /opt/nova-tv-os
 ```
 
-Enter the project directory:
+Enter the project:
 
 ```bash
 cd /opt/nova-tv-os
 ```
 
-# 5. Nova Core
+### Step 3: Run the installer
 
-Nova Core provides the system APIs.
+Run the official Debian installer as root:
 
-The service listens on:
+```bash
+sudo bash scripts/install-debian.sh
+```
+
+The installer:
+
+1. Installs the Debian dependencies.
+2. Installs Python and GStreamer integration.
+3. Creates the Python virtual environment.
+4. Builds the Nova Launcher.
+5. Installs the systemd service definitions from system/services/.
+6. Checks the service configurations.
+7. Enables automatic startup.
+
+### Step 4: Reboot
+
+```bash
+sudo reboot
+```
+
+After reboot, the system is configured to start:
+
+- Nova Core.
+- Nova Launcher Web Server.
+- Cage graphical kiosk.
+- Chromium in kiosk mode.
+
+The Launcher is served locally at:
 
 ```text
-127.0.0.1:8090
+http://127.0.0.1:8080
 ```
 
-Create the Python environment:
+Nova Core listens at:
+
+```text
+http://127.0.0.1:8090
+```
+
+## 4. Repository structure
+
+```text
+nova-tv-os/
+├── launcher/
+│   └── nova-launcher/
+│       ├── src/
+│       ├── public/
+│       └── package.json
+├── scripts/
+│   └── install-debian.sh
+├── system/
+│   ├── core/
+│   │   ├── nova_core.py
+│   │   └── data/
+│   ├── package-manager/
+│   │   ├── nova_pkg.py
+│   │   ├── data/
+│   │   └── keys/
+│   ├── sdk/
+│   │   ├── docs/
+│   │   ├── input/
+│   │   ├── media/
+│   │   └── ui/
+│   └── services/
+│       ├── nova-core.service
+│       ├── nova-launcher-web.service
+│       └── nova-kiosk.service
+└── README.md
+```
+
+## 5. Nova Core
+
+Nova Core provides system REST APIs.
+
+Main service:
+
+```text
+system/core/nova_core.py
+```
+
+Service definition:
+
+```text
+system/services/nova-core.service
+```
+
+API address:
+
+```text
+http://127.0.0.1:8090
+```
+
+Useful endpoints:
+
+```text
+GET /api/status
+GET /api/system
+GET /api/apps
+GET /api/remote/status
+GET /api/remote/events
+GET /api/media/status
+```
+
+Check the service:
 
 ```bash
-cd /opt/nova-tv-os
-
-python3 -m venv --system-site-packages \
-  system/core/venv
+systemctl status nova-core
 ```
 
-Install the Python dependencies defined by the project.
-
-Start the system service:
-
-```bash
-sudo systemctl enable nova-core
-sudo systemctl restart nova-core
-```
-
-Verify:
-
-```bash
-sudo systemctl status nova-core
-```
-
-Test the API:
+Check the API:
 
 ```bash
 curl http://127.0.0.1:8090/api/status
 ```
 
-# 6. Nova Launcher
+## 6. Nova Launcher
 
-The launcher is the main television interface.
+Nova Launcher provides the television home screen.
 
-Expected location:
+Source:
 
 ```text
-/opt/nova-tv-os/launcher/nova-launcher
+launcher/nova-launcher/
 ```
 
-Install its dependencies:
+The application is built using React and Vite.
+
+Build manually:
 
 ```bash
 cd /opt/nova-tv-os/launcher/nova-launcher
-
 npm install
-```
-
-Build the interface:
-
-```bash
 npm run build
 ```
 
-The production files are generated in:
+Production output:
 
 ```text
-dist/
+launcher/nova-launcher/dist/
 ```
 
-The kiosk environment uses Cage and Chromium.
+The graphical environment uses:
 
-# 7. Nova UI SDK
+- Cage: Wayland kiosk compositor.
+- Chromium: browser in kiosk mode.
+- Nova Launcher Web Server: local HTTP server on port 8080.
 
-The UI SDK provides:
+## 7. Nova UI SDK
 
-- Remote-control key normalization.
-- Focus management.
-- Navigation.
-- Application bridge.
-- Media interface.
-
-Expected SDK modules:
+Source:
 
 ```text
 system/sdk/ui/
-├── index.js
-├── remote.js
-├── focus.js
-├── navigation.js
-├── app-bridge.js
-└── media.js
 ```
 
-The SDK is exposed through Nova Core under:
+Available modules:
+
+- remote.js: remote-control input integration.
+- focus.js: focus management.
+- navigation.js: TV navigation.
+- app-bridge.js: application communication.
+- media.js: HTML media interface.
+- index.js: SDK exports.
+
+Nova Core exposes SDK resources under:
 
 ```text
 /sdk/ui/
 ```
 
-# 8. Nova Remote Input
+## 8. Nova Remote Input
 
-The remote input service reads hardware events from Linux input devices.
-
-Test the device:
-
-```bash
-ls -l /dev/input/event*
-```
-
-The tested remote-control device on the development system was:
-
-```text
-/dev/input/event6
-```
-
-The remote input module is:
+Source:
 
 ```text
 system/sdk/input/remote_input.py
 ```
 
-Nova Core exposes:
+The input module reads Linux input events and distributes remote-control
+events through Server-Sent Events.
+
+API:
 
 ```text
 GET /api/remote/status
 GET /api/remote/events
 ```
 
-The events endpoint uses Server-Sent Events (SSE).
-
-Check the service:
+Check remote input:
 
 ```bash
 curl http://127.0.0.1:8090/api/remote/status
 ```
 
-Expected example:
+The input device path depends on the hardware and Debian configuration.
+The development device was `/dev/input/event6`.
 
-```json
-{
-  "device": "/dev/input/event6",
-  "error": null,
-  "running": true
-}
+Verify available devices:
+
+```bash
+ls -l /dev/input/event*
 ```
 
-The device path must be verified on each installation.
+## 9. Nova Media SDK
 
-# 9. Nova Media SDK
+Nova Media SDK uses GStreamer.
 
-Nova Media SDK uses GStreamer for multimedia playback.
+Sources:
 
-Verified hardware decoder:
+```text
+system/sdk/media/
+```
+
+Main components:
+
+- player.py
+- gstreamer.js
+
+Verified on the development hardware:
+
+- RK3399 H.264 V4L2 stateless decoding.
+- 1080p H.264 High Profile MP4 playback.
+- AAC-LC audio decoding.
+- Playback, pause, stop and seek through Nova Core APIs.
+
+Hardware decoder:
 
 ```text
 v4l2slh264dec
 ```
 
-Test GStreamer:
+Check decoder availability:
 
 ```bash
 gst-inspect-1.0 v4l2slh264dec
 ```
-
-The tested hardware decoder uses the RK3399 V4L2 stateless decoder.
-
-Verified playback capabilities:
-
-- H.264 video decoding.
-- 1080p H.264 High Profile MP4 playback.
-- AAC-LC audio decoding.
-- Audio output through GStreamer.
-- Playback, pause, stop and seek through Nova Core APIs.
 
 Media API:
 
@@ -283,121 +346,128 @@ curl -X POST \
 Start playback:
 
 ```bash
-curl -X POST \
-  http://127.0.0.1:8090/api/media/play
-```
-
-Check playback:
-
-```bash
-curl http://127.0.0.1:8090/api/media/status
+curl -X POST http://127.0.0.1:8090/api/media/play
 ```
 
 Stop playback:
 
 ```bash
-curl -X POST \
-  http://127.0.0.1:8090/api/media/stop
+curl -X POST http://127.0.0.1:8090/api/media/stop
 ```
 
-**Important:** the current GStreamer Wayland video surface is not yet fully integrated with the Chromium launcher controls. A complete embedded video player interface is still required.
+**Current limitation:** the GStreamer Wayland video surface is not yet
+fully integrated with Chromium launcher controls. The embedded player
+interface remains under development.
 
-# 10. Nova Package Manager
+## 10. Nova Package Manager
 
-Nova Package Manager manages application packages.
-
-Its source is:
+Source:
 
 ```text
 system/package-manager/nova_pkg.py
 ```
 
-The package manager supports signed ZIP application packages and maintains an installed application registry.
+The package manager supports signed ZIP application packages and
+maintains an installed application registry.
 
-A complete remote application repository and publishing workflow are still planned.
+A complete remote repository and developer publishing workflow
+are planned.
 
-# 11. Nova App Store and remote repository
+## 11. System services
 
-The planned central server is:
+Service definitions are versioned in:
 
 ```text
-https://newserver.ddns.net/nova/
+system/services/
 ```
 
-The future server architecture will provide:
+Available services:
 
-- Application catalog.
-- Application metadata.
-- Icons and banners.
-- Application package downloads.
-- Version management.
-- Digital signature verification.
-- Developer portal.
-- SDK downloads.
+| Service | Function |
+|---|---|
+| nova-core.service | Nova Core API |
+| nova-launcher-web.service | Launcher HTTP server |
+| nova-kiosk.service | Cage and Chromium |
 
-The App Store interface will communicate with the remote repository through an API.
+Check services:
 
-# 12. System verification
+```bash
+systemctl status nova-core
+systemctl status nova-launcher-web
+systemctl status nova-kiosk
+```
+
+Check automatic startup:
+
+```bash
+systemctl is-enabled nova-core
+systemctl is-enabled nova-launcher-web
+systemctl is-enabled nova-kiosk
+```
+
+## 12. System verification
 
 Check Nova Core:
 
 ```bash
-systemctl is-active nova-core
+curl http://127.0.0.1:8090/api/status
 ```
 
-Check the remote input service:
+Check remote input:
 
 ```bash
-curl -s http://127.0.0.1:8090/api/remote/status
+curl http://127.0.0.1:8090/api/remote/status
 ```
 
-Check the SDK:
+Check UI SDK:
 
 ```bash
 curl -I http://127.0.0.1:8090/sdk/ui/index.js
 ```
 
-Check the hardware decoder:
+Check hardware decoder:
 
 ```bash
 gst-inspect-1.0 v4l2slh264dec
 ```
 
-Check the launcher build:
+Check Launcher:
 
 ```bash
-cd /opt/nova-tv-os/launcher/nova-launcher
-npm run build
+curl -I http://127.0.0.1:8080/
 ```
 
-# 13. Development workflow
+## 13. Development workflow
 
-All new features must follow this workflow:
+The official development workflow is:
 
-1. Develop directly on the Khadas microSD Debian installation.
-2. Test the feature on the actual television.
-3. Fix any issues.
-4. Confirm the feature works.
-5. Commit and push the verified implementation to GitHub.
+1. Develop on the Khadas Debian microSD installation.
+2. Test components on the actual television.
+3. Fix and validate changes.
+4. Commit verified changes.
+5. Push to GitHub.
 
-Do not deploy untested modifications to the main repository.
+GitHub is the official source repository and recovery reference.
+
+Do not publish untested modifications.
 
 Do not modify the eMMC during development.
 
-# 14. Project roadmap
+## 14. Roadmap
 
-- [x] Nova Core baseline.
+- [x] Nova Core initial implementation.
 - [x] Nova UI SDK initial modules.
-- [x] Hardware remote input service.
-- [x] Remote-control integration with HOME.
+- [x] Remote input integration with HOME.
 - [x] RK3399 H.264 hardware decoding test.
 - [x] 1080p H.264 and AAC playback test.
 - [x] Media API playback, pause, stop and seek tests.
+- [x] Debian installation script.
+- [x] Systemd service definitions.
 - [ ] Embedded video player interface.
 - [ ] Complete Nova Media SDK.
-- [ ] Complete application manifest specification.
-- [ ] Complete Nova App Store.
-- [ ] Remote Nova App Repository.
+- [ ] Application manifest specification.
+- [ ] Nova App Store.
+- [ ] Remote application repository.
 - [ ] Developer Portal.
 - [ ] Buildroot integration.
 - [ ] Production image for Khadas Edge-V Pro.
