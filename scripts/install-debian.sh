@@ -32,6 +32,15 @@ for file in \
     }
 done
 
+# Verifica ricevitore telecomando IR
+REMOTE_DEVICE="/dev/input/by-path/platform-ir-receiver-event"
+
+if [[ ! -e "$REMOTE_DEVICE" ]]; then
+    echo "ATTENZIONE: ricevitore IR non trovato: $REMOTE_DEVICE"
+    echo "Verificare il collegamento del telecomando prima dell'avvio."
+else
+    echo "Ricevitore IR trovato: $REMOTE_DEVICE"
+fi
 export DEBIAN_FRONTEND=noninteractive
 
 echo "[1/6] Installazione dipendenze Debian..."
