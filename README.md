@@ -108,10 +108,10 @@ sudo reboot
 
 After reboot, the system is configured to start:
 
-- Nova Core.
-- Nova Launcher Web Server.
-- Cage graphical kiosk.
-- Chromium in kiosk mode.
+- seatd: Wayland seat management.
+- Nova Core: system API and services.
+- Nova Server: local Launcher HTTP server.
+- Nova Kiosk: Cage graphical compositor and Chromium in kiosk mode.
 
 The Launcher is served locally at:
 
@@ -151,7 +151,7 @@ nova-tv-os/
 │   │   └── ui/
 │   └── services/
 │       ├── nova-core.service
-│       ├── nova-launcher-web.service
+│       ├── nova-server.service
 │       └── nova-kiosk.service
 └── README.md
 ```
@@ -231,7 +231,7 @@ The graphical environment uses:
 
 - Cage: Wayland kiosk compositor.
 - Chromium: browser in kiosk mode.
-- Nova Launcher Web Server: local HTTP server on port 8080.
+- Nova Server: local HTTP server on port 8080.
 
 ## 7. Nova UI SDK
 
@@ -281,12 +281,12 @@ curl http://127.0.0.1:8090/api/remote/status
 ```
 
 The input device path depends on the hardware and Debian configuration.
-The development device was `/dev/input/event6`.
+The verified development device path is `/dev/input/by-path/platform-ir-receiver-event`.
 
 Verify available devices:
 
 ```bash
-ls -l /dev/input/event*
+ls -l /dev/input/by-path/
 ```
 
 ## 9. Nova Media SDK
@@ -386,23 +386,26 @@ Available services:
 | Service | Function |
 |---|---|
 | nova-core.service | Nova Core API |
-| nova-launcher-web.service | Launcher HTTP server |
+| nova-server.service | Launcher HTTP server |
 | nova-kiosk.service | Cage and Chromium |
+| seatd.service | Wayland seat management |
 
 Check services:
 
 ```bash
 systemctl status nova-core
-systemctl status nova-launcher-web
+systemctl status nova-server
 systemctl status nova-kiosk
+systemctl status seatd
 ```
 
 Check automatic startup:
 
 ```bash
 systemctl is-enabled nova-core
-systemctl is-enabled nova-launcher-web
+systemctl is-enabled nova-server
 systemctl is-enabled nova-kiosk
+systemctl is-enabled seatd
 ```
 
 ## 12. System verification
