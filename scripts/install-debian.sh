@@ -1,32 +1,60 @@
-
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
 PROJECT="/opt/nova-tv-os"
 LAUNCHER="$PROJECT/launcher/nova-launcher"
+SERVICES="$PROJECT/system/services"
 SYSTEMD="/etc/systemd/system"
 
 if [[ $EUID -ne 0 ]]; then
-    echo "Esegui come root."
+    echo "Errore: eseguire come root."
     exit 1
 fi
 
-echo "=== NOVA TV OS - DEBIAN INSTALLER ==="
+echo "======================================"
+echo "       NOVA TV OS INSTALLER"
+echo "======================================"
+
+# Verifica repository
+for file in \
+    system/core/nova_core.py \
+    system/sdk/input/remote_input.py \
+    system/sdk/media/player.py \
+    system/sdk/ui/index.js \
+    system/services/nova-core.service \
+    system/services/nova-launcher-web.service \
+    system/services/nova-kiosk.service \
+    launcher/nova-launcher/package.json; do
+
+    [[ -f "$PROJECT/$file" ]] || {
+        echo "File mancante: $PROJECT/$file"
+        exit 1
+    }
+done
 
 export DEBIAN_FRONTEND=noninteractive
 
+echo "[1/6] Installazione dipendenze Debian..."
+
 apt-get update
+
 apt-get install -y \
     git curl wget ca-certificates \
     python3 python3-venv python3-pip python3-flask \
     python3-gi python3-gst-1.0 \
-    gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base1.0 \
-    gstreamer1.0-tools gstreamer1.0-plugins-base \
-    gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
-    gstreamer1.0-libav ffmpeg v4l-utils \
+    gir1.2-gstreamer-1.0 \
+    gir1.2-gst-plugins-base1.0 \
+    gstreamer1.0-tools \
+    gstreamer1.0-plugins-base \
+    gstreamer1.0-plugins-good \
+    gstreamer1.0-plugins-bad \
+    gstreamer1.0-plugins-ugly \
+    gstreamer1.0-libav \
+    gstreamer1.0-alsa \
+    ffmpeg v4l-utils \
     nodejs npm chromium cage
 
-echo "[1/5] Dipendenze installate."
+echo "[2/6] Preparazione ambiente Python..."
 
 cd "$PROJECT"
 
@@ -36,26 +64,10 @@ if [[ -f requirements.txt ]]; then
     system/core/venv/bin/pip install -r requirements.txt
 fi
 
-echo "[2/5] Ambiente Python pronto."
+system/core/venv/bin/python -c \
+    "import flask, gi; gi.require_version('Gst','1.0'); from gi.repository import Gst; Gst.init(None); print('Nova Python/GStreamer OK:', Gst.version_string())"
 
-cat > "$SYSTEMD/nova-core.service" <<UNIT
-[Unit]
-Description=Nova TV OS Core
-After=network.target
-
-[Service]
-Type=simple
-User=root
-WorkingDirectory=$PROJECT
-ExecStart=$PROJECT/system/core/venv/bin/python $PROJECT/system/core/nova_core.py
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
-UNIT
-
-echo "[3/5] Servizio Nova Core creato."
+echo "[3/6] Compilazione Launcher..."
 
 cd "$LAUNCHER"
 
@@ -67,46 +79,23 @@ fi
 
 npm run build
 
-cat > "$SYSTEMD/nova-launcher-web.service" <<UNIT
-[Unit]
-Description=Nova TV OS Launcher Web Server
-After=network.target
+[[ -f dist/index.html ]] || {
+    echo "Errore: build Launcher non prodotto."
+    exit 1
+}
 
-[Service]
-Type=simple
-User=root
-WorkingDirectory=$LAUNCHER
-ExecStart=/usr/bin/python3 -m http.server 8080 --bind 127.0.0.1 --directory $LAUNCHER/dist
-Restart=always
-RestartSec=3
+echo "[4/6] Installazione servizi systemd..."
 
-[Install]
-WantedBy=multi-user.target
-UNIT
+install -m 0644 "$SERVICES/nova-core.service" \
+    "$SYSTEMD/nova-core.service"
 
-echo "[4/5] Launcher compilato e server configurato."
+install -m 0644 "$SERVICES/nova-launcher-web.service" \
+    "$SYSTEMD/nova-launcher-web.service"
 
-cat > "$SYSTEMD/nova-kiosk.service" <<'UNIT'
-[Unit]
-Description=Nova TV OS Graphical Kiosk
-Requires=nova-launcher-web.service
-After=nova-launcher-web.service nova-core.service
-Wants=nova-core.service
+install -m 0644 "$SERVICES/nova-kiosk.service" \
+    "$SYSTEMD/nova-kiosk.service"
 
-[Service]
-Type=simple
-User=root
-RuntimeDirectory=nova-kiosk
-RuntimeDirectoryMode=0700
-Environment=XDG_RUNTIME_DIR=/run/nova-kiosk
-Environment=WAYLAND_DISPLAY=wayland-0
-ExecStart=/usr/bin/cage -- /usr/bin/chromium --no-sandbox --kiosk --start-fullscreen --disable-gpu-vulkan --disable-features=OptimizationGuideModelDownloading,OptimizationHintsFetching,OnDeviceModel,VaapiVideoDecoder http://127.0.0.1:8080
-Restart=always
-RestartSec=5
-
-[Install]
-WantedBy=multi-user.target
-UNIT
+echo "[5/6] Verifica servizi..."
 
 systemd-analyze verify \
     "$SYSTEMD/nova-core.service" \
@@ -114,12 +103,27 @@ systemd-analyze verify \
     "$SYSTEMD/nova-kiosk.service"
 
 systemctl daemon-reload
+
 systemctl enable nova-core.service
 systemctl enable nova-launcher-web.service
 systemctl enable nova-kiosk.service
 
-echo "[5/5] Servizi configurati."
+echo "[6/6] Verifica file e componenti..."
+
+"$PROJECT/system/core/venv/bin/python" -m py_compile \
+    system/core/nova_core.py \
+    system/sdk/input/remote_input.py \
+    system/sdk/media/player.py
 
 echo
-echo "Installazione completata."
-echo "Riavvia con: reboot"
+echo "======================================"
+echo " NOVA TV OS INSTALLATION COMPLETED"
+echo "======================================"
+echo "Servizi abilitati:"
+systemctl is-enabled nova-core.service
+systemctl is-enabled nova-launcher-web.service
+systemctl is-enabled nova-kiosk.service
+
+echo
+echo "Per avviare i servizi: reboot"
+echo "======================================"
