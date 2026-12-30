@@ -77,7 +77,7 @@ if [[ -f requirements.txt ]]; then
 fi
 
 system/core/venv/bin/python -c \
-    "import flask, gi; gi.require_version('Gst','1.0'); from gi.repository import Gst; Gst.init(None); print('Nova Python/GStreamer OK:', Gst.version_string())"
+    "import sys; sys.path.extend(['/usr/lib/python3/dist-packages','/usr/lib/python3.13/dist-packages']); import flask, gi; gi.require_version('Gst','1.0'); from gi.repository import Gst; Gst.init(None); print('Nova Python/GStreamer OK:', Gst.version_string()); print('v4l2slh264dec:', Gst.ElementFactory.find('v4l2slh264dec') is not None); assert Gst.ElementFactory.find('v4l2slh264dec') is not None, 'Decoder hardware H.264 non trovato'; assert Gst.ElementFactory.find('waylandsink') is not None, 'waylandsink non trovato'; print('Decoder hardware H.264: OK'); print('Wayland sink: OK')"
 
 echo "[3/6] Compilazione Launcher..."
 
@@ -123,6 +123,8 @@ systemctl enable nova-kiosk.service
 
 echo "[6/6] Verifica file e componenti..."
 
+cd "$PROJECT"
+
 "$PROJECT/system/core/venv/bin/python" -m py_compile \
     system/core/nova_core.py \
     system/sdk/input/remote_input.py \
@@ -133,6 +135,7 @@ echo "======================================"
 echo " NOVA TV OS INSTALLATION COMPLETED"
 echo "======================================"
 echo "Servizi abilitati:"
+systemctl is-enabled seatd.service
 systemctl is-enabled nova-core.service
 systemctl is-enabled nova-server.service
 systemctl is-enabled nova-kiosk.service
