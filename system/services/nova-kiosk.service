@@ -1,21 +1,19 @@
 [Unit]
-Description=Nova TV OS Graphical Kiosk
-Requires=nova-launcher-web.service
-Wants=nova-core.service
-After=nova-core.service nova-launcher-web.service
+Description=Nova TV OS Kiosk
+After=seatd.service nova-server.service
+Requires=seatd.service nova-server.service
 
 [Service]
 Type=simple
 User=root
-WorkingDirectory=/root
 RuntimeDirectory=nova-kiosk
 RuntimeDirectoryMode=0700
+Environment=LIBSEAT_BACKEND=seatd
 Environment=XDG_RUNTIME_DIR=/run/nova-kiosk
-Environment=WAYLAND_DISPLAY=wayland-0
+WorkingDirectory=/opt/nova-tv-os/launcher/nova-launcher
 ExecStart=/usr/bin/cage -- /usr/bin/chromium --no-sandbox --kiosk --start-fullscreen --disable-gpu-vulkan --disable-features=OptimizationGuideModelDownloading,OptimizationHintsFetching,OnDeviceModel,VaapiVideoDecoder http://127.0.0.1:8080
-Restart=always
+Restart=on-failure
 RestartSec=5
-TimeoutStopSec=10
 
 [Install]
 WantedBy=multi-user.target

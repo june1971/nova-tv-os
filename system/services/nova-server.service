@@ -1,12 +1,11 @@
 [Unit]
-Description=Nova TV OS Launcher Web Server
+Description=Nova TV Web Server
 After=network.target
 
 [Service]
 Type=simple
-User=root
 WorkingDirectory=/opt/nova-tv-os/launcher/nova-launcher
-ExecStart=/usr/bin/python3 -m http.server 8080 --bind 127.0.0.1 --directory /opt/nova-tv-os/launcher/nova-launcher/dist
+ExecStart=/usr/local/bin/serve -s dist -l 8080
 Restart=always
 RestartSec=3
 

@@ -22,7 +22,7 @@ for file in \
     system/sdk/media/player.py \
     system/sdk/ui/index.js \
     system/services/nova-core.service \
-    system/services/nova-launcher-web.service \
+    system/services/nova-server.service \
     system/services/nova-kiosk.service \
     launcher/nova-launcher/package.json; do
 
@@ -61,7 +61,10 @@ apt-get install -y \
     gstreamer1.0-libav \
     gstreamer1.0-alsa \
     ffmpeg v4l-utils \
-    nodejs npm chromium cage
+    nodejs npm chromium cage seatd
+
+# Installa il server statico usato dal Launcher Nova
+npm install --global serve@14.2.8
 
 echo "[2/6] Preparazione ambiente Python..."
 
@@ -98,8 +101,8 @@ echo "[4/6] Installazione servizi systemd..."
 install -m 0644 "$SERVICES/nova-core.service" \
     "$SYSTEMD/nova-core.service"
 
-install -m 0644 "$SERVICES/nova-launcher-web.service" \
-    "$SYSTEMD/nova-launcher-web.service"
+install -m 0644 "$SERVICES/nova-server.service" \
+    "$SYSTEMD/nova-server.service"
 
 install -m 0644 "$SERVICES/nova-kiosk.service" \
     "$SYSTEMD/nova-kiosk.service"
@@ -108,13 +111,14 @@ echo "[5/6] Verifica servizi..."
 
 systemd-analyze verify \
     "$SYSTEMD/nova-core.service" \
-    "$SYSTEMD/nova-launcher-web.service" \
+    "$SYSTEMD/nova-server.service" \
     "$SYSTEMD/nova-kiosk.service"
 
 systemctl daemon-reload
 
+systemctl enable seatd.service
 systemctl enable nova-core.service
-systemctl enable nova-launcher-web.service
+systemctl enable nova-server.service
 systemctl enable nova-kiosk.service
 
 echo "[6/6] Verifica file e componenti..."
@@ -130,7 +134,7 @@ echo " NOVA TV OS INSTALLATION COMPLETED"
 echo "======================================"
 echo "Servizi abilitati:"
 systemctl is-enabled nova-core.service
-systemctl is-enabled nova-launcher-web.service
+systemctl is-enabled nova-server.service
 systemctl is-enabled nova-kiosk.service
 
 echo
